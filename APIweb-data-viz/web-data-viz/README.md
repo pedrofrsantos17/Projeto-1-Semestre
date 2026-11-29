@@ -99,6 +99,41 @@ Abaixo, uma figura que ajuda a compreender o caminho percorrido para, por exempl
 - Exemplo, se você quiser a funcionalidade de adicionar um novo Aquário, deve criar arquivos referentes ao aquario nos diretórios e replicar também as funções.  
 - Dica: A implementação de AVISO já contém o CRUD completo! :wink:
  
+## Endpoints da API — Dashboard (SenseNoir / AquaTech)
+
+### Leitura — Dashboard (criados na Fase 1)
+
+| Método | Rota | Descrição | Fonte no Banco |
+|---|---|---|---|
+| GET | `/dashboard/vinhedos/:idEmpresa` | Lista os vinhedos da empresa (seletor da dashboard) | `vinhedo` |
+| GET | `/dashboard/resumo/:idVinhedo` | Cards do topo da dashboard | `vw_resumo_vinhedo` |
+| GET | `/dashboard/setores/:idVinhedo` | Setores do vinhedo (`?situacao=` opcional: `Ideal`, `Atenção`, `Crítico`, `Sem leitura`) | `vw_setores` |
+| GET | `/dashboard/medias/:idVinhedo` | Médias de temperatura e umidade por hora (gráficos) | `vw_media_hora` |
+| GET | `/dashboard/alertas/abertas/:idVinhedo` | Contagem de alertas abertos | `vw_alertas` |
+| GET | `/dashboard/sensor/:idSensor` | Leituras atuais do sensor (temperatura, umidade, status) | `vw_leituras` |
+| GET | `/dashboard/sensor/:idSensor/historico` | Histórico de leituras do sensor (opcional `?limite=`) | `vw_leituras` |
+
+### Leitura — Medidas (refatorada na Fase 2)
+
+| Método | Rota | Descrição | Fonte no Banco |
+|---|---|---|---|
+| GET | `/medidas/ultimas/:idAquario` | Últimas medidas (LIMIT 7) | `vw_leituras` |
+| GET | `/medidas/tempo-real/:idAquario` | Medida mais recente | `vw_leituras` |
+
+### Debug (somente em ambiente de desenvolvimento)
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/debug/usuarios` | Usuários |
+| GET | `/debug/empresas` | Empresas |
+| GET | `/debug/vinhedos` | Vinhedos |
+| GET | `/debug/leituras` | Leituras |
+
+### Observações
+
+- As respostas de leitura são **arrays JSON**, compatíveis com o consumo das dashboards.
+- Os dados das dashboards vêm das **views** do `src/database/script-tabelas.sql` (`vw_leituras`, `vw_setores`, `vw_resumo_vinhedo`, `vw_media_hora`, `vw_alertas`).
+
 ### Fontes bibliográficas
 
 [1] https://datatracker.ietf.org/doc/html/rfc2396  

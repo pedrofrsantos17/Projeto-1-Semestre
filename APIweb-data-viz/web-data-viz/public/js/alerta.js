@@ -22,49 +22,30 @@ function obterdados(idAquario) {
 
 function alertar(resposta, idAquario) {
     var temp = resposta[0].temperatura;
+    var status = resposta[0].status;
 
     var grauDeAviso = '';
-
-    var limites = {
-        muito_quente: 23,
-        quente: 22,
-        ideal: 20,
-        frio: 10,
-        muito_frio: 5
-    };
-
     var classe_temperatura = 'cor-alerta';
+    var card;
 
-    if (temp >= limites.muito_quente) {
-        classe_temperatura = 'cor-alerta perigo-quente';
-        grauDeAviso = 'perigo quente'
-        grauDeAvisoCor = 'cor-alerta perigo-quente'
-        exibirAlerta(temp, idAquario, grauDeAviso, grauDeAvisoCor)
+    if (status === 'Crítico') {
+        classe_temperatura = 'cor-alerta crit';
+        grauDeAviso = 'crítico';
+        grauDeAvisoCor = 'cor-alerta crit';
+        exibirAlerta(temp, idAquario, grauDeAviso, grauDeAvisoCor);
     }
-    else if (temp < limites.muito_quente && temp >= limites.quente) {
-        classe_temperatura = 'cor-alerta alerta-quente';
-        grauDeAviso = 'alerta quente'
-        grauDeAvisoCor = 'cor-alerta alerta-quente'
-        exibirAlerta(temp, idAquario, grauDeAviso, grauDeAvisoCor)
+    else if (status === 'Atenção') {
+        classe_temperatura = 'cor-alerta warn';
+        grauDeAviso = 'atenção';
+        grauDeAvisoCor = 'cor-alerta warn';
+        exibirAlerta(temp, idAquario, grauDeAviso, grauDeAvisoCor);
     }
-    else if (temp < limites.quente && temp > limites.frio) {
-        classe_temperatura = 'cor-alerta ideal';
+    else {
+        classe_temperatura = 'cor-alerta ok';
+        grauDeAviso = 'ideal';
+        grauDeAvisoCor = 'cor-alerta ok';
         removerAlerta(idAquario);
     }
-    else if (temp <= limites.frio && temp > limites.muito_frio) {
-        classe_temperatura = 'cor-alerta alerta-frio';
-        grauDeAviso = 'alerta frio'
-        grauDeAvisoCor = 'cor-alerta alerta-frio'
-        exibirAlerta(temp, idAquario, grauDeAviso, grauDeAvisoCor)
-    }
-    else if (temp <= limites.muito_frio) {
-        classe_temperatura = 'cor-alerta perigo-frio';
-        grauDeAviso = 'perigo frio'
-        grauDeAvisoCor = 'cor-alerta perigo-frio'
-        exibirAlerta(temp, idAquario, grauDeAviso, grauDeAvisoCor)
-    }
-
-    var card;
 
     if (document.getElementById(`temp_aquario_${idAquario}`) != null) {
         document.getElementById(`temp_aquario_${idAquario}`).innerHTML = temp + "°C";
@@ -104,7 +85,7 @@ function exibirCards() {
 
 function transformarEmDiv({ idAquario, temp, grauDeAviso, grauDeAvisoCor }) {
 
-    var descricao = JSON.parse(sessionStorage.AQUARIOS).find(item => item.id == idAquario).descricao;
+    var descricao = JSON.parse(sessionStorage.AQUARIOS).find(item => item.id == idAquario).nome;
     return `
     <div class="mensagem-alarme">
         <div class="informacao">

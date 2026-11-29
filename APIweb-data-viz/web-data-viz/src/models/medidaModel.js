@@ -17,13 +17,21 @@ function buscarUltimasMedidas(idAquario, limite_linhas) {
     }
 
     var instrucaoSql = `SELECT
+            id_leitura,
+            id_sensor,
+            numero_serie,
+            id_vinhedo,
+            nome_vinhedo,
+            id_setor,
+            nome_setor,
             temperatura,
             umidade,
+            status,
             dt_registro AS momento,
-            DATE_FORMAT(dt_registro,'%H:%i:%s') AS momento_grafico
-        FROM leitura_sensor
-        WHERE fk_sensor = ?
-        ORDER BY id_leitura DESC LIMIT ${limite}`;
+            DATE_FORMAT(dt_registro, '%H:%i:%s') AS momento_grafico
+        FROM vw_leituras
+        WHERE id_vinhedo = ?
+        ORDER BY dt_registro DESC LIMIT ${limite}`;
 
     console.log("Executando a instrução SQL: \n" + instrucaoSql + "\nParams: ", [idAquario]);
     return database.executar(instrucaoSql, [idAquario]);
@@ -32,13 +40,21 @@ function buscarUltimasMedidas(idAquario, limite_linhas) {
 function buscarMedidasEmTempoReal(idAquario) {
 
     var instrucaoSql = `SELECT
+            id_leitura,
+            id_sensor,
+            numero_serie,
+            id_vinhedo,
+            nome_vinhedo,
+            id_setor,
+            nome_setor,
             temperatura,
             umidade,
-            DATE_FORMAT(dt_registro,'%H:%i:%s') AS momento_grafico,
-            fk_sensor AS fk_aquario
-        FROM leitura_sensor
-        WHERE fk_sensor = ?
-        ORDER BY id_leitura DESC LIMIT 1`;
+            status,
+            dt_registro AS momento,
+            DATE_FORMAT(dt_registro, '%H:%i:%s') AS momento_grafico
+        FROM vw_leituras
+        WHERE id_vinhedo = ?
+        ORDER BY dt_registro DESC LIMIT 1`;
 
     console.log("Executando a instrução SQL: \n" + instrucaoSql + "\nParams: ", [idAquario]);
     return database.executar(instrucaoSql, [idAquario]);
