@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Manrope:wght@200..800&display=swap" rel="stylesheet">
+  <title>Entrar | Sense Noir</title>
+</head>
+
+<body>
+
+  <header class="header">
+    <section>
+      <a href="index.html#inicio" class="brand">
+        <p>Sense Noir</p>
+        <small>MICROCLIMA · PRECISÃO · VINHEDOS</small>
+      </a>
+
+      <nav class="nav">
+        <a href="index.html#desafio">Desafio</a>
+        <a href="index.html#solucao">Solução</a>
+        <a href="index.html#impacto">Impacto</a>
+        <a href="index.html#simulador">Simulador</a>
+      </nav>
+
+      <div class="nav-acesso">
+        <a class="cad" href="cadastro.html">Cadastre-se</a>
+        <a class="log" href="login.html" aria-current="page">Entrar</a>
+      </div>
+    </section>
+  </header>
+
+  <main class="card" id="div_login">
+    <div>
+      <span class="etapa">Área do cliente</span>
+      <h2>Acesse sua conta</h2>
+      <p class="subtitulo">Entre com o e-mail e a senha cadastrados para acompanhar a temperatura e a umidade dos
+        seus vinhedos em tempo real.</p>
+    </div>
+
+    <div class="grupo">
+      <label class="rotulo" for="ipt_email">E-mail</label>
+      <div class="campo">
+        <span class="icone">✉️</span>
+        <input type="text" id="ipt_email" placeholder="nome@suaempresa.com.br" autocomplete="email">
+      </div>
+    </div>
+
+    <div class="grupo">
+      <label class="rotulo" for="ipt_senha">Senha</label>
+      <div class="campo">
+        <span class="icone">🔒</span>
+        <input type="password" id="ipt_senha" placeholder="Digite sua senha" autocomplete="current-password">
+      </div>
+    </div>
+
+    <p class="msg-erro" id="msg_erro" role="alert"></p>
+
+    <button onclick="entrar()">Entrar</button>
+
+    <p class="link-apoio">Ainda não tem conta? <a href="cadastro.html">Cadastre-se</a></p>
+  </main>
+
+  <main class="card" id="div_exibir" style="display: none;">
+    <div>
+      <span class="etapa">Acesso liberado</span>
+      <h2>Bem-vindo!</h2>
+    </div>
+    <span id="exibir" style="color: #F3EBD3;"></span>
+  </main>
+
+</body>
+<script>
+
+  // Usuários simulados para demonstração (ainda sem integração com o banco de dados)
+  let usuario = [
+    {
+      nome_usuario: "Maria",
+      email: "maria@valeverdevinhos.com",
+      senha: "123456",
+      empresa: "Vale Verde Vinhos"
+    },
+    {
+      nome_usuario: "João",
+      email: "joao@email.com",
+      senha: "abc123",
+      empresa: ""
+    }
+  ];
+
+  function mostrarErro(texto) {
+    msg_erro.innerHTML = texto;
+    msg_erro.style.display = "block";
+  }
+
+  function entrar() {
+    let email = ipt_email.value.trim().toLowerCase();
+    let senha = ipt_senha.value;
+    let achou = null;
+
+    msg_erro.style.display = "none";
+
+    if (email == "" && senha == "") {
+      mostrarErro(`Informe seu e-mail e sua senha para entrar.`);
+    }
+    else if (email == "") {
+      mostrarErro(`Informe o e-mail cadastrado na sua conta.`);
+    }
+    else if (senha == "") {
+      mostrarErro(`Informe a sua senha.`);
+    }
+    else {
+      for (let i = 0; i < usuario.length; i++) {
+        if (usuario[i].email == email) {
+          achou = usuario[i];
+        }
+      }
+
+      if (achou == null) {
+        mostrarErro(`Não encontramos uma conta com este e-mail. Confira o endereço digitado ou <a href="cadastro.html" style="color:#b89a63">crie sua conta</a>.`);
+      }
+      else if (achou.senha != senha) {
+        mostrarErro(`Senha incorreta. Confira a senha e tente novamente.`);
+      }
+      else {
+        div_login.style.display = "none";
+        div_exibir.style.display = "flex";
+
+        if (achou.empresa != "") {
+          exibir.innerHTML = `Olá, ${achou.nome_usuario}! Login realizado com sucesso.<br>Abrindo o painel da empresa <b>${achou.empresa}</b>...`;
+        } else {
+          exibir.innerHTML = `Olá, ${achou.nome_usuario}! Login realizado com sucesso.<br>Abrindo o seu painel...`;
+        }
+
+        // Armazena a sessão para a dashboard funcionar
+        sessionStorage.EMAIL_USUARIO = achou.email;
+        sessionStorage.NOME_USUARIO = achou.nome_usuario;
+        sessionStorage.ID_USUARIO = achou.id || 1;
+        sessionStorage.AQUARIOS = JSON.stringify([
+          { id: 1, descricao: "Vinhedo Aurora" }
+        ]);
+
+        setTimeout(function () {
+          window.location = "./dashboard/cards.html";
+        }, 2000); // apenas para exibir a mensagem
+      }
+    }
+  }
+
+  // Permite entrar apertando Enter
+  document.addEventListener("keydown", function (e) {
+    if (e.key == "Enter" && div_login.style.display != "none") {
+      entrar();
+    }
+  });
+
+</script>
+
+</html>
