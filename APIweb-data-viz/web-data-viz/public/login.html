@@ -76,88 +76,59 @@
 </body>
 <script>
 
-  // Usuários simulados para demonstração (ainda sem integração com o banco de dados)
-  let usuario = [
-    {
-      nome_usuario: "Maria",
-      email: "maria@valeverdevinhos.com",
-      senha: "123456",
-      empresa: "Vale Verde Vinhos"
-    },
-    {
-      nome_usuario: "João",
-      email: "joao@email.com",
-      senha: "abc123",
-      empresa: ""
-    }
-  ];
+   function entrar() {
+    const emailInput = document.getElementById('ipt_email');
+    const senhaInput = document.getElementById('ipt_senha');
+    const div_login = document.getElementById('div_login');
+    const div_exibir = document.getElementById('div_exibir');
+    const exibir = document.getElementById('exibir');
 
-  function mostrarErro(texto) {
-    msg_erro.innerHTML = texto;
-    msg_erro.style.display = "block";
-  }
+    const email = emailInput.value.trim();
+    const senha = senhaInput.value.trim();
 
-  function entrar() {
-    let email = ipt_email.value.trim().toLowerCase();
-    let senha = ipt_senha.value;
-    let achou = null;
+    if (email === "" || senha === "") {
+      alert('Preencha email e senha');
+      return;
+    }
 
-    msg_erro.style.display = "none";
-
-    if (email == "" && senha == "") {
-      mostrarErro(`Informe seu e-mail e sua senha para entrar.`);
-    }
-    else if (email == "") {
-      mostrarErro(`Informe o e-mail cadastrado na sua conta.`);
-    }
-    else if (senha == "") {
-      mostrarErro(`Informe a sua senha.`);
-    }
-    else {
-      for (let i = 0; i < usuario.length; i++) {
-        if (usuario[i].email == email) {
-          achou = usuario[i];
+    fetch("http://localhost:3333/usuarios/autenticar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ emailServer: email, senhaServer: senha })
+    })
+      .then(function (resposta) {
+        if (resposta.ok) {
+          return resposta.json();
         }
-      }
+        return resposta.text().then(function (texto) {
+          throw new Error(texto || 'Erro ao autenticar');
+        });
+      })
+      .then(function (json) {
+        // salvar dados de sessão
+        sessionStorage.ID_USUARIO = json.id;
+        sessionStorage.NOME_USUARIO = json.nome;
+        sessionStorage.EMAIL_USUARIO = json.email;
+        sessionStorage.ID_EMPRESA = json.empresaId;
+        // gravar lista de aquários/vinhedos usando a chave esperada pelo dashboard
+        sessionStorage.AQUARIOS = JSON.stringify(json.vinhedos || []);
 
-      if (achou == null) {
-        mostrarErro(`Não encontramos uma conta com este e-mail. Confira o endereço digitado ou <a href="cadastro.html" style="color:#b89a63">crie sua conta</a>.`);
-      }
-      else if (achou.senha != senha) {
-        mostrarErro(`Senha incorreta. Confira a senha e tente novamente.`);
-      }
-      else {
+        // mostrar feedback rápido
         div_login.style.display = "none";
         div_exibir.style.display = "flex";
+        exibir.innerHTML = `Login realizado com sucesso, ${json.nome}!`;
 
-        if (achou.empresa != "") {
-          exibir.innerHTML = `Olá, ${achou.nome_usuario}! Login realizado com sucesso.<br>Abrindo o painel da empresa <b>${achou.empresa}</b>...`;
-        } else {
-          exibir.innerHTML = `Olá, ${achou.nome_usuario}! Login realizado com sucesso.<br>Abrindo o seu painel...`;
-        }
-
-        // Armazena a sessão para a dashboard funcionar
-        sessionStorage.EMAIL_USUARIO = achou.email;
-        sessionStorage.NOME_USUARIO = achou.nome_usuario;
-        sessionStorage.ID_USUARIO = achou.id || 1;
-        sessionStorage.AQUARIOS = JSON.stringify([
-          { id: 1, descricao: "Vinhedo Aurora" }
-        ]);
-
+        // redirecionar para dashboard (ajuste o caminho se necessário)
         setTimeout(function () {
-          window.location = "./dashboard/cards.html";
-        }, 2000); // apenas para exibir a mensagem
-      }
-    }
+          window.location.href = 'dashboard/dashboard.html';
+        }, 900);
+      })
+      .catch(function (erro) {
+        console.error(erro);
+        alert(erro.message || 'Não foi possível falar com a API. Ela está rodando?');
+      });
   }
-
-  // Permite entrar apertando Enter
-  document.addEventListener("keydown", function (e) {
-    if (e.key == "Enter" && div_login.style.display != "none") {
-      entrar();
-    }
-  });
-
+  
 </script>
 
 </html>

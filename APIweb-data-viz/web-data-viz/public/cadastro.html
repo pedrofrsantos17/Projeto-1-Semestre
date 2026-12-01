@@ -201,186 +201,120 @@
 
 </body>
 <script>
+let dados = {};
 
-    let usuario = [];
-    let atual = -1;
+  function AGA() {
+    let nome_usuario = ipt_nome_usuario.value;
+    let email = ipt_email.value;
+    let senha = ipt_senha.value;
+    let cpf = ipt_cpf.value.replace(/\D/g, ""); // string só com números (CHAR(11))
 
-    // Empresa simulada para demonstração (ainda sem integração com o banco de dados)
-    let empresa = [
-        {
-            nome_empresa: "Vale Verde Vinhos",
-            cnpj_empresa: "12345678000190",
-            email_base: "valeverdevinhos.com",
-            codigo_cadastro: "EMP-2027-01"
+    if (nome_usuario == "" || email == "" || senha == "" || cpf == "") {
+      alert(`Preencha nome, email, senha e CPF`);
+    } else if (cpf.length != 11) {
+      alert(`CPF precisa ter 11 dígitos`);
+    } else {
+      dados = { nome: nome_usuario, email: email, senha: senha, cpf: cpf };
+      div_cadastro.style.display = "none";
+      div_opcoes.style.display = "flex";
+    }
+}
+
+ function MostrarEntrar() {
+    div_opcoes.style.display = "none";
+    div_entrar.style.display = "flex";
+    div_criar.style.display = "none";
+  }
+
+  function MostrarCriar() {
+    div_opcoes.style.display = "none";
+    div_criar.style.display = "flex";
+    div_entrar.style.display = "none";
+  }
+
+  function cadastrarUsuario(codigo, aoTerminar) {
+    fetch("http://localhost:3333/usuarios/cadastrar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nomeServer: dados.nome,
+        emailServer: dados.email,
+        senhaServer: dados.senha,
+        cpfServer: dados.cpf,
+        codigoCadastroServer: codigo
+      })
+    })
+      .then(function (resposta) {
+        if (resposta.ok) {
+          aoTerminar();
+        } else {
+          resposta.text().then(function (texto) {
+            alert(texto);
+          });
         }
-    ];
+      })
+      .catch(function (erro) {
+        console.log(erro);
+        alert("Não foi possível falar com a API. Ela está rodando?");
+      });
+  }
 
-    function soNumeros(texto) {
-        return texto.replace(/\D/g, "");
+  function EntrarEmpresa() {
+    let codigo = ipt_codigo_cadastro.value;
+
+    if (codigo == "") {
+      alert(`Preencha o código da empresa`);
+      return;
+    }
+}
+
+cadastrarUsuario(codigo, function () {
+      div_entrar.style.display = "none";
+      div_exibir.style.display = "flex";
+      exibir.innerHTML = `${dados.nome} agora faz parte da empresa!`;
+    });
+
+      function CriarEmpresa() {
+    let nome_empresa = ipt_nome_empresa.value;
+    let cnpj_empresa = ipt_cnpj_empresa.value;
+     if (nome_empresa == "" || cnpj_empresa == "") {
+      alert(`Preencha nome e CNPJ da empresa`);
+      return;
     }
 
-    function mostrarErro(elemento, texto) {
-        elemento.innerHTML = texto;
-        elemento.style.display = "block";
-    }
+     fetch("http://localhost:3333/empresas/cadastrar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nomeServer: nome_empresa, cnpjServer: cnpj_empresa })
+    })
 
-    function AGA() {
-        let nome_usuario = ipt_nome_usuario.value.trim();
-        let email = ipt_email.value.trim().toLowerCase();
-        let senha = ipt_senha.value;
-        let cpf = soNumeros(ipt_cpf.value);
-        let existe = false;
+      .then(function  (resposta) {
+        if (resposta.ok) {
+          resposta.json().then(function (json) {
+            cadastrarUsuario(json.codigoCadastro, function () {
+              div_criar.style.display = "none";
+              div_exibir.style.display = "flex";
+              exibir.innerHTML = `Empresa ${nome_empresa} criada!<br>`;
+              exibir.innerHTML += `Código para os funcionários entrarem: <b>${json.codigoCadastro}</b>`;
+            });
+          });
+        } else {
+          resposta.text().then(function (texto) {
+            alert(texto);
+          });
+      }
+    
+   })
+      .catch(function (erro) {
+        console.log(erro);
+        alert("Não foi possível falar com a API. Ela está rodando?");
+      });
+  }
+  
+   
 
-        msg_erro_cadastro.style.display = "none";
+    
 
-        if (nome_usuario == "" || email == "" || senha == "" || cpf == "") {
-            mostrarErro(msg_erro_cadastro, `Preencha nome, e-mail, senha e CPF para continuar.`);
-        }
-        else if (nome_usuario.length < 3) {
-            mostrarErro(msg_erro_cadastro, `Informe o seu nome completo.`);
-        }
-        else if (!email.includes("@") || !email.includes(".") || email.indexOf("@") > email.lastIndexOf(".")) {
-            mostrarErro(msg_erro_cadastro, `Informe um e-mail válido, como nome@suaempresa.com.br.`);
-        }
-        else if (senha.length < 6) {
-            mostrarErro(msg_erro_cadastro, `A senha precisa ter no mínimo 6 caracteres.`);
-        }
-        else if (cpf.length != 11) {
-            mostrarErro(msg_erro_cadastro, `O CPF precisa ter 11 números. Você digitou ${cpf.length}.`);
-        }
-        else {
-            for (let i = 0; i < usuario.length; i++) {
-                if (usuario[i].email == email) {
-                    existe = true;
-                }
-            }
-
-            if (existe) {
-                mostrarErro(msg_erro_cadastro, `Este e-mail já está cadastrado. <a href="login.html" style="color:#b89a63">Entrar</a>`);
-            }
-            else {
-                usuario.push({
-                    nome_usuario: nome_usuario,
-                    email: email,
-                    senha: senha,
-                    cpf: cpf,
-                    empresa: ""
-                });
-
-                atual = usuario.length - 1;
-
-                div_cadastro.style.display = "none";
-                div_opcoes.style.display = "flex";
-            }
-        }
-    }
-
-    function MostrarEntrar() {
-        div_opcoes.style.display = "none";
-        div_entrar.style.display = "flex";
-        div_criar.style.display = "none";
-    }
-
-    function MostrarCriar() {
-        div_opcoes.style.display = "none";
-        div_criar.style.display = "flex";
-        div_entrar.style.display = "none";
-    }
-
-    function VoltarOpcoes() {
-        div_entrar.style.display = "none";
-        div_criar.style.display = "none";
-        div_opcoes.style.display = "flex";
-    }
-
-    function EntrarEmpresa() {
-        let codigo_cadastro = ipt_codigo_cadastro.value.trim().toUpperCase();
-        let email_empresarial = ipt_email_empresarial.value.trim().toLowerCase();
-        let achou = null;
-
-        msg_erro_entrar.style.display = "none";
-
-        if (codigo_cadastro == "" || email_empresarial == "") {
-            mostrarErro(msg_erro_entrar, `Preencha o código da empresa e o e-mail empresarial.`);
-        }
-        else if (!email_empresarial.includes("@")) {
-            mostrarErro(msg_erro_entrar, `Informe um e-mail válido, como nome@suaempresa.com.br.`);
-        }
-        else {
-            for (let i = 0; i < empresa.length; i++) {
-                if (empresa[i].codigo_cadastro == codigo_cadastro) {
-                    achou = empresa[i];
-                }
-            }
-
-            if (achou == null) {
-                mostrarErro(msg_erro_entrar, `Código não encontrado. Confira se digitou corretamente ou solicite um novo código ao seu provedor (Sense Noir) ou ao administrador do perfil da empresa.`);
-            }
-            else if (!email_empresarial.endsWith("@" + achou.email_base)) {
-                mostrarErro(msg_erro_entrar, `Este e-mail não pertence à empresa ${achou.nome_empresa}. Use o e-mail com final @${achou.email_base}.`);
-            }
-            else {
-                usuario[atual].empresa = achou.nome_empresa;
-
-                div_entrar.style.display = "none";
-                div_exibir.style.display = "flex";
-                exibir.innerHTML = `${usuario[atual].nome_usuario}, sua conta agora está vinculada à empresa <b>${achou.nome_empresa}</b>.<br>Faça login para acessar os dados dos vinhedos.`;
-            }
-        }
-    }
-
-    function CriarEmpresa() {
-        let nome_empresa = ipt_nome_empresa.value.trim();
-        let cnpj_empresa = soNumeros(ipt_cnpj_empresa.value);
-        let email_base = ipt_email_base.value.trim().toLowerCase().replace("@", "");
-        let existe = false;
-        let numero = empresa.length + 1;
-
-        msg_erro_criar.style.display = "none";
-
-        if (nome_empresa == "" || cnpj_empresa == "" || email_base == "") {
-            mostrarErro(msg_erro_criar, `Preencha o nome, o CNPJ e o domínio de e-mail da empresa.`);
-        }
-        else if (cnpj_empresa.length != 14) {
-            mostrarErro(msg_erro_criar, `O CNPJ precisa ter 14 números. Você digitou ${cnpj_empresa.length}.`);
-        }
-        else if (!email_base.includes(".")) {
-            mostrarErro(msg_erro_criar, `Informe o domínio completo, como valeverdevinhos.com.`);
-        }
-        else {
-            for (let i = 0; i < empresa.length; i++) {
-                if (empresa[i].cnpj_empresa == cnpj_empresa) {
-                    existe = true;
-                }
-            }
-
-            if (existe) {
-                mostrarErro(msg_erro_criar, `Já existe uma empresa cadastrada com este CNPJ. Peça o código de cadastro ao administrador do perfil dela.`);
-            }
-            else {
-                if (numero < 10) {
-                    numero = "0" + numero;
-                }
-
-                let codigo_cadastro = `EMP-2027-${numero}`;
-
-                empresa.push({
-                    nome_empresa: nome_empresa,
-                    cnpj_empresa: cnpj_empresa,
-                    email_base: email_base,
-                    codigo_cadastro: codigo_cadastro
-                });
-
-                usuario[atual].empresa = nome_empresa;
-
-                div_criar.style.display = "none";
-                div_exibir.style.display = "flex";
-                exibir.innerHTML = `A empresa <b>${nome_empresa}</b> foi criada e você é o administrador do perfil.<br>Este é o código para funcionários e clientes entrarem na empresa:`;
-                codigo_gerado.innerHTML = codigo_cadastro;
-                div_codigo.style.display = "block";
-            }
-        }
-    }
 
 </script>
 

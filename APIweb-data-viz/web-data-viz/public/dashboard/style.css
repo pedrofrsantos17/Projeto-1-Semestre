@@ -542,3 +542,31 @@ td:nth-child(3).v-warn {
 .card-head h2 {
   margin: 0;
 }
+
+/* ===== mensagem quando não há vinhedos ===== */
+.dashboard-empty {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 80;
+}
+.dashboard-empty p {
+  pointer-events: auto;
+  background: linear-gradient(180deg, rgba(28,27,30,0.95), rgba(17,17,19,0.95));
+  color: #f3ebd3;
+  border: 1px solid rgba(198,165,107,0.12);
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+}
+.dashboard-empty p a {
+  color: #c6a56b;
+  text-decoration: underline;
+  margin-left: 8px;
+}

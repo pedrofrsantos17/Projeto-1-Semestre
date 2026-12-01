@@ -6,10 +6,11 @@ function listarVinhedos(req, res) {
 
     dashboardModel.buscarVinhedosPorEmpresa(idEmpresa)
         .then(function (resultado) {
-            if (resultado.length > 0) {
+            // sempre retornar JSON (array), mesmo se vazio, para facilitar consumo no frontend
+            if (resultado && resultado.length > 0) {
                 res.status(200).json(resultado);
             } else {
-                res.status(204).json([]);
+                res.status(200).json([]);
             }
         })
         .catch(function (erro) {
